@@ -1,5 +1,119 @@
 @import "tailwindcss";
 
+/* Colors sampled from web/public/logo.png: the plate (#e6eaeb rim, #f0f0f0 highlight), the QC letters
+   (#525258), the knife blade (#a9a8ab, #bebdbe) and handle (#1d1e21). Secondary text is the blade gray
+   darkened to #66666c so it stays readable (4.7:1 on the plate). 1 warm accent, only for the step
+   you're on and running timers. Follows the phone's light/dark setting. */
+@theme {
+  --color-card: #f7f8f8;      /* plate highlight */
+  --color-accent: #b5502a;    /* warm accent: current and running timeline bars */
+  --color-on-accent: #ffffff;
+  --color-steel: #a9a8ab;     /* knife blade */
+  --color-knife: #1d1e21;     /* knife handle */
+  /* brand palette: orange accent, deep teal, cream. No purple. */
+  --color-cta: #e8794a;       /* primary buttons: the accent orange, light enough for dark text (6:1) */
+  --color-on-cta: #1d1e21;
+  --color-teal: #1f5f5b;      /* secondary buttons, selected tabs: opposite the orange on the colour wheel */
+  --color-cream: #f7f2be;     /* text on teal (6.6:1) */
+  --color-outline: #5f9690;   /* quiet button outlines */
+  --color-quiet: #1f5f5b;     /* quiet button text (6:1 on the page) */
+  --animate-blink: blink 1.2s steps(2, jump-none) infinite;
+  @keyframes blink { 0% { opacity: 1; } 100% { opacity: 0.45; } }
+}
+
+:root {
+  color-scheme: light dark;
+  --color-stone-50: #e6eaeb;  /* page: plate rim */
+  --color-stone-100: #dadddc; /* chips, secondary buttons: plate well */
+  --color-stone-200: #d2d7d5; /* borders: plate shadow */
+  --color-stone-300: #bebdbe; /* blade, light */
+  --color-stone-400: #a9a8ab; /* blade */
+  --color-stone-500: #66666c; /* secondary text: blade, darkened for contrast */
+  --color-stone-600: #5c5c62;
+  --color-stone-700: #525258;
+  --color-stone-900: #525258; /* text and main buttons: the QC letters */
+  /* One colour per dish, in the order the dishes were added, the same in light and dark and everywhere:
+     ring, timeline, recipe cards, legend, the current step card (lib/dishColor.ts). Dark text on all 5. */
+  --dish-0: #ff7a59; --dish-0-text: #1d1e21; /* tomato */
+  --dish-1: #6ccb8b; --dish-1-text: #1d1e21; /* herb green */
+  --dish-2: #5db7f0; --dish-2-text: #1d1e21; /* sky blue */
+  --dish-3: #f5c84c; --dish-3-text: #1d1e21; /* butter yellow */
+  --dish-4: #f27bb0; --dish-4-text: #1d1e21; /* pink */
+
+  /* The ring timer sits on its own dark panel in both modes. Contrast on --ring-bg: cream 15:1,
+     off-white 15:1, labels 8:1, orange 7:1, dish colours 6.3-10.8:1. */
+  --ring-bg: #1d1e21;         /* knife handle */
+  --ring-track: #2c2d31;      /* empty track behind every ring */
+  --ring-elapsed: #4a4b50;    /* time already gone, and done steps: the past reads gray */
+  --ring-remaining: #f28c38;  /* time still to go: the orange shrinks as dinner gets closer */
+  --ring-now: #f7f2be;        /* cream dot where elapsed meets remaining, the current step's outline */
+  --ring-check: #c9cacd;      /* tick on done steps */
+  --ring-countdown: #f7f2be;  /* cream */
+  --ring-soon: #f28c38;       /* the countdown in its last 60 seconds */
+  --ring-text: #ecedee;       /* off-white step name */
+  --ring-label: #9fb8b4;      /* clock labels and the waiting countdown: a soft gray-teal */
+  --ring-label-strong: #f7f2be; /* the dinner time */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-card: #2c2c2e;
+    --color-accent: #e8794a;
+    --color-on-accent: #1c1c1e;
+    --color-stone-50: #1c1c1e;
+    --color-stone-100: #3a3a3c;
+    --color-stone-200: #3f3f42;
+    --color-stone-300: #55555a;
+    --color-stone-400: #8e8e93;
+    --color-stone-500: #a1a1a6;
+    --color-stone-600: #b5b5ba;
+    --color-stone-700: #d1d1d6;
+    --color-stone-900: #e6eaeb; /* plate */
+    --color-quiet: #8cc7bf;     /* light teal on the dark page */
+    --color-outline: #6fa9a2;
+    /* tinted notes (allergy warning, AI change, trust badge) */
+    --color-amber-50: #3a3122;
+    --color-amber-100: #4a3b1f;
+    --color-amber-300: #7a5f2a;
+    --color-amber-700: #f2c46b;
+    --color-amber-800: #f2c46b;
+    --color-green-100: #1f3a28;
+    --color-green-700: #86d6a0;
+    --color-green-800: #86d6a0;
+    --color-red-50: #3d2222;
+    --color-red-600: #ff8a80;
+    --color-red-700: #ff8a80;
+  }
+}
+
+.dish-0 { background-color: var(--dish-0); color: var(--dish-0-text); }
+.dish-1 { background-color: var(--dish-1); color: var(--dish-1-text); }
+.dish-2 { background-color: var(--dish-2); color: var(--dish-2-text); }
+.dish-3 { background-color: var(--dish-3); color: var(--dish-3-text); }
+.dish-4 { background-color: var(--dish-4); color: var(--dish-4-text); }
+
+/* the ring's current step: a soft, slow pulse */
+@keyframes ring-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+.ring-pulse { animation: ring-pulse 2.4s ease-in-out infinite; }
+
+/* Buttons: 1 primary action per screen in orange, secondary in teal, everything else quiet.
+   Size and rounding stay on each button; these set colour, weight and focus. */
+@utility btn-primary { background-color: var(--color-cta); color: var(--color-on-cta); font-weight: 700; }
+@utility btn-secondary { background-color: var(--color-teal); color: var(--color-cream); font-weight: 600; }
+@utility btn-quiet { border: 1.5px solid var(--color-outline); color: var(--color-quiet); background-color: transparent; font-weight: 600; }
+@utility link-quiet { color: var(--color-quiet); text-decoration: underline; text-underline-offset: 3px; }
+@layer base {
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+}
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled) { filter: brightness(0.93); }
+  .btn-quiet:hover:not(:disabled) { background-color: color-mix(in srgb, var(--color-outline) 14%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blink, .ring-pulse { animation: none; }
+}
+
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;

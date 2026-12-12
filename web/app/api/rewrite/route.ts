@@ -1,7 +1,8 @@
 // app/api/rewrite/route.ts: prompt 3 + guardrails. Retries once with the problem list, then refuses.
 import { checkChange, mentionedIngredients } from "@/lib/guardrails";
 import { sanitizeSteps } from "@/lib/schedule";
-import { askJson, LlmError } from "@/lib/server/llm";
+import { fillMinutes } from "@/lib/stepTimes";
+import { aiError, askJson } from "@/lib/server/llm";
 import { RewriteSchema, rewritePrompt } from "@/lib/server/prompts";
 import { substitutionText } from "@/lib/substitutions";
 import type { Recipe } from "@/lib/types";
@@ -29,13 +30,14 @@ export async function POST(req: Request) {
         allergies: allergies.join(", ") || "none", swaps: substitutionText(), feedback,
       }), RewriteSchema);
     } catch (e) {
-      return Response.json({ ok: false, say: e instanceof LlmError ? `Sorry, ${e.message}.` : "Sorry, I couldn't reach the AI. Try again." }, { status: 502 });
+      const { message, status } = aiError(e);
+      return Response.json({ ok: false, say: `Sorry, I can't change the recipe. ${message}` }, { status });
     }
     // done steps can't change, whatever the model sent back
-    const newSteps = out.steps.filter(s => !done.has(s.id)).map(s => ({ ...s, dish: recipe.slug }));
+    const newSteps = fillMinutes(out.steps.filter(s => !done.has(s.id)).map(s => ({ ...s, dish: recipe.slug })));
     const after: Recipe = {
       ...recipe,
-      ingredients: out.ingredients.map(i => ({ name: i.name, amount: i.amount, unit: i.unit, ...(i.note ? { note: i.note } : {}) })),
+      ingredients: out.ingredients.map(i => ({ name: i.name, amount: i.amount ?? null, unit: i.unit, ...(i.note ? { note: i.note } : {}) })),
       steps: [...doneSteps, ...sanitizeSteps([...doneSteps, ...newSteps], recipe.slug).slice(doneSteps.length)],
     };
     problems = checkChange(recipe, after, allergies, allowed);

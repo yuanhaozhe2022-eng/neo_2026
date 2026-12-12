@@ -71,7 +71,7 @@ export function sanitizeSteps(steps: Step[], dish: string): Step[] {
     if (ids.has(id)) id = `${dish}-${i + 1}-${ids.size}`;
     ids.add(id);
     const minutes = Math.max(1, Math.round(Number(s.minutes) || 1));
-    return { ...s, id, dish, minutes: s.active ? Math.min(minutes, 20) : Math.min(minutes, 480) };
+    return { ...s, id, dish, minutes: s.active ? Math.min(minutes, 20) : Math.min(minutes, 10080) /* up to 7 days: thawing, brining, curing */ };
   });
   for (const s of clean) s.after = (s.after ?? []).filter(p => ids.has(p) && p !== s.id);
   try { schedule(clean); return clean; } catch {

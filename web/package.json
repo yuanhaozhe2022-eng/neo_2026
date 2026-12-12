@@ -8,11 +8,16 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cache-recipe": "node scripts/cache-recipe.mjs",
+    "dishes-index": "node scripts/dishes-index.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
     "@elevenlabs/react": "^1.26.3",
+    "@google/genai": "^3.9.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

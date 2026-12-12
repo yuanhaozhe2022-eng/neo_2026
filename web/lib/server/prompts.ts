@@ -3,6 +3,13 @@ import * as z from "zod/v4";
 
 const fill = (tpl: string, vars: Record<string, string>) => tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
 
+/**
+ * An optional number: the model may send a number, null, nothing at all, or a numeric string like "10"
+ * (llm.ts turns those into numbers before checking). Code fills the gaps; the model is never asked to guess.
+ * Required fields (title, step text, ids) stay strict.
+ */
+const optNumber = () => z.number().nullable().optional();
+
 // ---- 1. Extract (fallback when a page has no JSON-LD, or the cook pasted the recipe text)
 export const extractPrompt = (text: string) => fill(`Below is the text of a recipe web page with ads and stories mixed in.
 Return JSON only: {"title": string, "servings": number|null,
@@ -14,7 +21,7 @@ PAGE:
 
 export const ExtractSchema = z.object({
   title: z.string(),
-  servings: z.number().nullable(),
+  servings: optNumber(),
   ingredients: z.array(z.string()),
   steps: z.array(z.string()),
   error: z.string().nullable(),
@@ -28,7 +35,7 @@ Rules:
 - id = "{{slug}}-1", "{{slug}}-2", ... in order.
 - Split steps that mix hands-on work and waiting. "Simmer 20 minutes, then stir in butter"
   becomes a waiting step (active:false, 20) and a hands-on step (active:true).
-- minutes = realistic time for a home cook. Use times stated in the recipe when given.
+- minutes: a number if the recipe gives a time, otherwise null. Don't guess times.
 - active = true if the cook's hands are busy (chopping, stirring, searing), false if
   waiting (boiling, baking, marinating, resting).
 - after = ids that must finish first. Usually the previous step, but prep steps that
@@ -40,14 +47,14 @@ RECIPE:
 
 const IngredientSchema = z.object({
   name: z.string(),
-  amount: z.number().nullable(),
+  amount: optNumber(),
   unit: z.string().nullable(),
   note: z.string().nullable(),
 });
 const StepSchema = z.object({
   id: z.string(),
   text: z.string(),
-  minutes: z.number(),
+  minutes: optNumber(),
   active: z.boolean(),
   after: z.array(z.string()),
 });
@@ -60,6 +67,7 @@ Done steps: {{doneIds}}. Current step: {{currentStep}}.
 Problem: "{{problem}}"
 Rewrite ONLY the steps that are not done yet, plus the ingredient list.
 Keep ids of unchanged steps. New steps get ids "{{slug}}-r1", "{{slug}}-r2", ...
+minutes: a number if the recipe or the fix gives a time, otherwise null.
 Return JSON only: {"say": "1 or 2 sentences for the cook about what changed",
 "ingredients": [...], "steps": [...same shape as before...]}.
 If the problem can't be fixed (burnt beyond saving), say so honestly in "say".
@@ -74,4 +82,18 @@ export const RewriteSchema = z.object({
   say: z.string(),
   ingredients: z.array(IngredientSchema),
   steps: z.array(StepSchema),
+});
+
+// ---- 9. Photo pick: the best photo from our own library for a recipe that came without one
+export const photoPrompt = (v: { title: string; ingredients: string; photos: string }) => fill(`Pick the photo from our library that best shows this dish.
+Dish: {{title}}
+Ingredients: {{ingredients}}
+Photos (file name: tags):
+{{photos}}
+Return JSON only: {"file": "the exact file name from the list, or null if none of them fits", "reason": "a few words on why"}.
+Only pick a photo of the same kind of dish. A photo that only shares one ingredient is not a match.`, v);
+
+export const PhotoSchema = z.object({
+  file: z.string().nullable(),
+  reason: z.string(),
 });

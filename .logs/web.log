@@ -1,0 +1,13 @@
+
+> web@0.1.0 start
+> next start -p 3000
+
+▲ Next.js 16.5.1
+- Local:         http://localhost:3000
+- Network:       http://10.37.34.179:3000
+✓ Ready in 110ms
+✓ Running next.config.ts took 22ms
+[import] served from cache: https://allrecipes.com/recipe/8805/crispy-fried-chicken (live import failed: fetch failed: 403)
+[ai] ollama qwen2.5:7b 19.4s ok
+[import] served from cache: https://allrecipes.com/recipe/9471/peanut-butter-cup-cookies (live import failed: fetch failed: 403)
+[ai] ollama qwen2.5:7b 14.5s ok

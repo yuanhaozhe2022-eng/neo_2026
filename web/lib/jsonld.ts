@@ -7,6 +7,7 @@ export type RawRecipe = {
   steps: string[];
   rating?: number | null;       // aggregateRating.ratingValue
   ratingCount?: number | null;  // aggregateRating.ratingCount
+  image?: string | null;        // the recipe's own photo: JSON-LD image, else the page's og:image
 };
 
 export function findRecipeJsonLd(html: string): any | null {
@@ -52,7 +53,33 @@ export function toRawRecipe(node: any): RawRecipe {
     steps: flattenSteps(node.recipeInstructions),
     rating: num(r.ratingValue),
     ratingCount: num(r.ratingCount) ?? num(r.reviewCount),
+    image: imageUrl(node.image),
   };
+}
+
+/** JSON-LD image is a URL, an ImageObject, or a list of either. Only absolute http(s) URLs are kept. */
+export function imageUrl(img: any): string | null {
+  if (!img) return null;
+  if (Array.isArray(img)) { for (const i of img) { const u = imageUrl(i); if (u) return u; } return null; }
+  const u = typeof img === "string" ? img : typeof img.url === "string" ? img.url : typeof img.contentUrl === "string" ? img.contentUrl : null;
+  return u && /^https?:\/\//i.test(u.trim()) ? u.trim() : null;
+}
+
+/** The page's og:image (or twitter:image), made absolute against the page URL. */
+export function pageImage(html: string, pageUrl?: string): string | null {
+  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  for (const want of ["og:image", "og:image:url", "og:image:secure_url", "twitter:image"]) {
+    for (const m of metas) {
+      const prop = m.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+      const content = m.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (prop !== want || !content) continue;
+      try {
+        const u = new URL(content.replace(/&amp;/g, "&"), pageUrl);
+        if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+      } catch { /* not a URL */ }
+    }
+  }
+  return null;
 }
 
 export const pageText = (html: string) =>

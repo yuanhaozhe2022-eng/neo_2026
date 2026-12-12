@@ -2,13 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "QuickCook",
-  description: "Paste your recipes, pick a dinner time, and cook every dish hands-free.",
-  appleWebApp: { capable: true, title: "QuickCook", statusBarStyle: "default" },
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  title: "Quick Cut",
+  description: "Paste your recipes and a dinner time, then cook every dish hands-free.",
+  appleWebApp: { capable: true, title: "Quick Cut", statusBarStyle: "default" },
+  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f97316" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [
+  { media: "(prefers-color-scheme: light)", color: "#e6eaeb" },
+  { media: "(prefers-color-scheme: dark)", color: "#1c1c1e" },
+] };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

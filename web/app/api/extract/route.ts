@@ -1,5 +1,5 @@
 // app/api/extract/route.ts: prompt 1, for pages without JSON-LD and for pasted recipe text
-import { askJson, LlmError } from "@/lib/server/llm";
+import { aiError, askJson } from "@/lib/server/llm";
 import { ExtractSchema, extractPrompt } from "@/lib/server/prompts";
 
 export async function POST(req: Request) {
@@ -8,8 +8,9 @@ export async function POST(req: Request) {
   try {
     const out = await askJson(extractPrompt(text.slice(0, 30000)), ExtractSchema);
     if (out.error || !out.steps.length) return Response.json({ error: "no recipe found on that page", fallback: "paste" }, { status: 422 });
-    return Response.json({ recipe: { title: out.title, servings: out.servings, ingredients: out.ingredients, steps: out.steps } });
+    return Response.json({ recipe: { title: out.title, servings: out.servings ?? null, ingredients: out.ingredients, steps: out.steps } });
   } catch (e) {
-    return Response.json({ error: e instanceof LlmError ? e.message : "AI call failed, try again" }, { status: 502 });
+    const { message, status } = aiError(e);
+    return Response.json({ error: message }, { status });
   }
 }

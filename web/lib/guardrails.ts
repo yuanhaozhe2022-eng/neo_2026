@@ -1,4 +1,5 @@
 // lib/guardrails.ts: runs on every AI change before the cook sees it
+import { allergiesHit } from "./allergies";
 import type { Recipe } from "./types";
 
 const BAKING = /\b(bake|baking|oven|dough|batter|cake|bread|cookie|muffin|pastry)\b/i;
@@ -13,11 +14,9 @@ export function checkChange(before: Recipe, after: Recipe, allergies: string[], 
   const a = byName(before), b = byName(after);
   const baking = isBaking(before);
   const ok = (name: string) => allowed.some(x => name.includes(x.toLowerCase()));
-  // a blank allergy entry would match every ingredient, so drop those
-  const allergens = allergies.map(al => al.trim().toLowerCase()).filter(Boolean);
 
   for (const [name, ing] of b) {
-    if (allergens.some(al => name.includes(al))) problems.push(`contains an allergen: ${name}`);
+    if (allergiesHit(name, allergies).length) problems.push(`contains an allergen: ${name}`);
     const old = a.get(name);
     if (old?.amount && ing.amount && old.unit === ing.unit && !ok(name)) {
       const ratio = ing.amount / old.amount;
@@ -43,7 +42,5 @@ export function mentionedIngredients(recipe: Recipe, problem: string): string[] 
 }
 
 /** Allergens already present in a recipe (code check, no AI), for a warning on import. */
-export const allergensIn = (r: Recipe, allergies: string[]) => {
-  const al = allergies.map(a => a.trim().toLowerCase()).filter(Boolean);
-  return r.ingredients.filter(i => al.some(a => i.name.toLowerCase().includes(a))).map(i => i.name);
-};
+export const allergensIn = (r: Recipe, allergies: string[]) =>
+  r.ingredients.filter(i => allergiesHit(i.name, allergies).length).map(i => i.name);

@@ -1,0 +1,64 @@
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 18ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 155ms
+  Running TypeScript ...
+  Finished TypeScript in 1487ms ...
+  Collecting page data using 12 workers ...
+  Generating static pages using 12 workers (0/11) ...
+  Generating static pages using 12 workers (2/11) 
+  Generating static pages using 12 workers (5/11) 
+  Generating static pages using 12 workers (8/11) 
+✓ Generating static pages using 12 workers (11/11) in 219ms
+Turbopack build encountered 1 warning:
+./lib/server/dishPhotos.ts:29:22
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m27 |[0m   [36mconst[0m name = file?.trim().replace([35m/^.*[\\/]/[0m, [32m""[0m); [90m// tolerate "dishes/x.jpg"[0m
+  [90m28 |[0m   [36mif[0m (!name || !index.some(p => p.file === name)) [36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m29 |[0m   [36mtry[0m { [36mawait[0m access(path.join(dishesDir(), name)); [36mreturn[0m name; } [36mcatch[0m { [36mreturn[0m [36mnull[0m; }
+  [90m   |[0m                      [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m30 |[0m }
+  [90m31 |[0m
+  [90m32 |[0m [36mconst[0m words = (s: string) => s.toLowerCase().split([35m/[^a-z]+/[0m).filter(w => w.length > [35m2[0m).map(w => w.replace([35m/(es|s)$/[0m, [32m""[0m));
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./lib/server/dishPhotos.ts
+    ./app/api/photo/route.ts
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/annotate
+├ ƒ /api/extract
+├ ƒ /api/import
+├ ƒ /api/photo
+├ ƒ /api/rewrite
+├ ○ /bookmarklet
+├ ○ /import
+└ ○ /manifest.webmanifest
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

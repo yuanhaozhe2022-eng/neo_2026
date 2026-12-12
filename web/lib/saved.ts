@@ -6,7 +6,14 @@ export type RecipeMeta = {
   ratingCount?: number | null;
   site?: string;               // "allrecipes.com"
   modified?: boolean;          // changed by a rewrite or the tuner: "Modified, not tested yet"
+  photo?: DishPhoto;           // chosen once, then kept with the recipe (lib/photos.ts)
 };
+
+/**
+ * The dish's picture. "recipe": the recipe's own image from the import. "library"/"keyword": picked from
+ * web/public/dishes by the local AI or by keyword match. "none": nothing fits, show the color block.
+ */
+export type DishPhoto = { src: string; source: "recipe" | "library" | "keyword" | "none"; reason?: string; alt?: string };
 
 export type SavedRecipe = Recipe & RecipeMeta & { savedAt: string; lastCooked?: string; favorite?: boolean; notes?: string[] };
 export type SavedDinner = { id: string; name: string; recipeSlugs: string[] };
@@ -28,6 +35,13 @@ export function saveRecipe(r: Recipe, extra: Partial<SavedRecipe> = {}) {
   const all = listRecipes().filter(x => x.slug !== r.slug);
   const prev = getRecipe(r.slug);
   store(KEY_R, [{ ...prev, ...r, ...extra, savedAt: new Date().toISOString() } as SavedRecipe, ...all]);
+}
+
+/** Store the chosen photo on a saved recipe without moving it in the list. */
+export function setRecipePhoto(slug: string, photo: DishPhoto) {
+  const all = listRecipes();
+  if (!all.some(r => r.slug === slug)) return;
+  store(KEY_R, all.map(r => (r.slug === slug ? { ...r, photo } : r)));
 }
 
 export function addNote(slug: string, note: string) {
@@ -56,6 +70,4 @@ export function findSaved(query: string): { recipe?: SavedRecipe; dinner?: Saved
   return r ? { recipe: r[0] } : {};
 }
 
-const KEY_A = "cook.allergies.v1";
-export const loadAllergies = (): string[] => load<string>(KEY_A);
-export const saveAllergies = (a: string[]) => store(KEY_A, a.map(x => x.trim()).filter(Boolean));
+// allergies live in lib/allergies.ts

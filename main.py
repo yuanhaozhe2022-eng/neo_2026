@@ -1,4 +1,4 @@
-"""QuickCook backend: recipe import, multi-dish scheduler, re-planning, guardrails, scaling.
+"""Quick Cut backend: recipe import, multi-dish scheduler, re-planning, guardrails, scaling.
 
 No AI in this file. Everything here is plain code so it gives the same answer every time.
 Mirrors web/lib/schedule.ts and web/lib/guardrails.ts (same inputs give the same timeline).
@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 # ---------------------------------------------------------------- data model (mirrors web/lib/types.ts)
 
@@ -290,7 +290,7 @@ async def fetch_page(url: str) -> httpx.Response:
 
 # ---------------------------------------------------------------- API
 
-app = FastAPI(title="QuickCook backend")
+app = FastAPI(title="Quick Cut backend")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
@@ -305,13 +305,14 @@ class ImportBody(BaseModel):
 
 class ScheduleBody(BaseModel):
     steps: list[Step]
-    dinnerAt: datetime | None = None  # if given, clock times are added
+    # full ISO datetime with timezone, e.g. "2026-12-12T19:00:00-05:00". "dinnerAt" is still accepted.
+    dinnerAt: datetime | None = Field(None, validation_alias=AliasChoices("dinner_at", "dinnerAt"))  # if given, clock times are added
     now: datetime | None = None  # if given, dinner is pushed later when the first step is already past
 
 
 class ReplanBody(BaseModel):
     steps: list[Step]
-    dinnerAt: datetime
+    dinnerAt: datetime = Field(validation_alias=AliasChoices("dinner_at", "dinnerAt"))  # ISO with timezone
     now: datetime | None = None
     doneIds: list[str] = Field(default_factory=list)
     running: dict[str, float] = Field(default_factory=dict)  # step id -> minutes left

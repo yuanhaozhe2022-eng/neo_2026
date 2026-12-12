@@ -1,7 +1,9 @@
 // app/api/annotate/route.ts: prompt 2, raw recipe -> timed steps the scheduler can use
 import type { RawRecipe } from "@/lib/jsonld";
 import { sanitizeSteps } from "@/lib/schedule";
-import { askJson, LlmError } from "@/lib/server/llm";
+import { fillMinutes } from "@/lib/stepTimes";
+import { saveCachedImport } from "@/lib/server/importCache";
+import { aiError, askJson } from "@/lib/server/llm";
 import { AnnotateSchema, annotatePrompt } from "@/lib/server/prompts";
 import type { Recipe } from "@/lib/types";
 
@@ -19,12 +21,16 @@ export async function POST(req: Request) {
       slug,
       title: raw.title,
       servings: raw.servings,
-      ingredients: out.ingredients.map(i => ({ name: i.name, amount: i.amount, unit: i.unit, ...(i.note ? { note: i.note } : {}) })),
-      steps: sanitizeSteps(out.steps.map(s => ({ ...s, dish: slug })), slug),
+      ingredients: out.ingredients.map(i => ({ name: i.name, amount: i.amount ?? null, unit: i.unit, ...(i.note ? { note: i.note } : {}) })),
+      // times the recipe doesn't give are filled in code (marked estimated), then cleaned up for the scheduler
+      steps: sanitizeSteps(fillMinutes(out.steps.map(s => ({ ...s, dish: slug }))), slug),
       ...(sourceUrl ? { sourceUrl } : {}),
     };
+    // a link import that worked is saved for the demo safety cache (see lib/server/importCache.ts)
+    if (sourceUrl) await saveCachedImport(sourceUrl, raw, recipe);
     return Response.json({ recipe });
   } catch (e) {
-    return Response.json({ error: e instanceof LlmError ? e.message : "AI call failed, try again" }, { status: 502 });
+    const { message, status } = aiError(e);
+    return Response.json({ error: message }, { status });
   }
 }

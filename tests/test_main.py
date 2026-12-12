@@ -94,6 +94,11 @@ def test_api_endpoints():
                                 "now": "2026-12-12T18:40:00-05:00", "doneIds": []}).json()
     assert r["movedMinutes"] == 14
     assert c.post("/import", json={"url": "http://127.0.0.1/admin"}).status_code == 400
+    # the app sends dinner_at with the timezone, and dates a day or more out
+    r = c.post("/replan", json={"steps": steps, "dinner_at": "2026-12-13T19:00:00-05:00",
+                                "now": "2026-12-12T18:40:00-05:00", "doneIds": []}).json()
+    assert r["movedMinutes"] == 0 and r["dinnerAt"].startswith("2026-12-13T19:00:00")
+    assert c.post("/schedule", json={"steps": steps, "dinner_at": "2026-12-13T19:00:00-05:00"}).json()["timeline"][0]["startAt"].startswith("2026-12-13T18:26")
 
 
 def test_jsonld_parsing():
