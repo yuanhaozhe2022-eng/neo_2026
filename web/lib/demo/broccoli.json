@@ -1,0 +1,13 @@
+{
+  "slug": "broccoli",
+  "title": "Steamed broccoli",
+  "servings": 4,
+  "ingredients": [
+    { "name": "broccoli", "amount": 1, "unit": "head" },
+    { "name": "salt", "amount": null, "unit": null, "note": "to taste" }
+  ],
+  "steps": [
+    { "id": "broccoli-1", "dish": "broccoli", "text": "Chop 1 head broccoli into florets.", "minutes": 5, "active": true, "after": [] },
+    { "id": "broccoli-2", "dish": "broccoli", "text": "Steam broccoli covered until bright green, then add salt.", "minutes": 6, "active": false, "after": ["broccoli-1"] }
+  ]
+}

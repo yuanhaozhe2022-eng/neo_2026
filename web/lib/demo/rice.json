@@ -1,0 +1,15 @@
+{
+  "slug": "rice",
+  "title": "Stovetop white rice",
+  "servings": 4,
+  "ingredients": [
+    { "name": "long grain white rice", "amount": 1.5, "unit": "cup" },
+    { "name": "water", "amount": 2.25, "unit": "cup" },
+    { "name": "salt", "amount": 0.5, "unit": "tsp" }
+  ],
+  "steps": [
+    { "id": "rice-1", "dish": "rice", "text": "Rinse 1.5 cups rice until the water runs clear.", "minutes": 3, "active": true, "after": [] },
+    { "id": "rice-2", "dish": "rice", "text": "Simmer rice in 2.25 cups water with salt, covered, on low.", "minutes": 18, "active": false, "after": ["rice-1"] },
+    { "id": "rice-3", "dish": "rice", "text": "Rest rice off the heat, lid on.", "minutes": 10, "active": false, "after": ["rice-2"] }
+  ]
+}

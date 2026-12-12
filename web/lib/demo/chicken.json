@@ -1,0 +1,18 @@
+{
+  "slug": "chicken",
+  "title": "Spicy chicken stir fry",
+  "servings": 4,
+  "ingredients": [
+    { "name": "boneless chicken thighs", "amount": 600, "unit": "g" },
+    { "name": "soy sauce", "amount": 2, "unit": "tbsp" },
+    { "name": "cornstarch", "amount": 1, "unit": "tbsp" },
+    { "name": "chili garlic sauce", "amount": 1, "unit": "tbsp" },
+    { "name": "vegetable oil", "amount": 2, "unit": "tbsp" },
+    { "name": "garlic", "amount": 3, "unit": "clove" }
+  ],
+  "steps": [
+    { "id": "chicken-1", "dish": "chicken", "text": "Cut 600 g chicken thighs into bite-size pieces and mince 3 cloves garlic.", "minutes": 8, "active": true, "after": [] },
+    { "id": "chicken-2", "dish": "chicken", "text": "Marinate chicken with 2 tbsp soy sauce, 1 tbsp cornstarch and the garlic.", "minutes": 15, "active": false, "after": ["chicken-1"] },
+    { "id": "chicken-3", "dish": "chicken", "text": "Stir fry chicken in 2 tbsp hot vegetable oil, then toss with 1 tbsp chili garlic sauce.", "minutes": 8, "active": true, "after": ["chicken-2"] }
+  ]
+}
